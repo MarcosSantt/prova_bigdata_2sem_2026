@@ -55,7 +55,8 @@
 (mesmos campos)
 
 ## NLP
-(mesmos campos)
+(- Limitações: sentimento só no total, não por categoria
+- Outro cenário: cruzar reviews ↔ produtos via product_id
 
 ## DW
 (mesmos campos)
@@ -70,10 +71,33 @@
 (mesmos campos)
 
 ## Nuvem (AWS)
-Uma entrada para cada decisão abaixo, com os mesmos campos:
-- Alternativa ao recurso bloqueado para criar o bucket
-- Definição e propósito de cada camada (`raw`, `silver`, `gold`)
-- Regras de validação da silver e tratamento dos rejeitados
-- Escolha das tabelas gold
-- Tipo e número de workers do job
-- Organização física dos dados comparada no Athena
+
+### Camadas (raw, silver, gold)
+- Escolha: raw = arquivos originais sem alteração | silver = [sua definição] | gold = [sua definição]
+- Alternativa: [ex.: ir direto do raw para a gold]
+- Por quê: raw intocado → permite REPROCESSAR se uma regra da silver estiver errada,
+  sem gerar os dados de novo
+- Limitações: [ex.: 3 cópias dos dados no S3 → custo de armazenamento]
+
+### Regras da silver e rejeitados
+- Escolha: rejeitados → quarentena/ com coluna de motivo | meta: máx. 5% de rejeição
+- Alternativa: descartar os inválidos
+- Por quê: 5% = taxa medida [___%] na amostra + margem [___ pontos];
+  quarentena permite auditar e reprocessar (descartar perde a evidência)
+- Limitações: [ex.: limite único global pode esconder uma regra específica falhando muito]
+
+### Tabelas gold
+- Escolha: (1) receita por categoria | (2) funil por categoria (view → add_to_cart → purchase + taxa de conversão)
+- Alternativa: [ex.: receita por dia, top produtos]
+- Por quê: (1) responde onde está a receita | (2) responde em que etapa o gestor perde vendas
+  → as duas servem ao foco de decisão comercial
+- Limitações: [ex.: funil por evento, não por sessão de usuário]
+
+### Workers
+- Escolha: 2 × G.1X, meta ≤ 10 min até SUCCEEDED
+- Alternativa: 5 × G.1X / G.2X
+- Por quê: tamanho do dataset [___ GB] | custo = DPUs × horas × US$ 0,44 (Glue 4.0) | plano B: subir para 5
+- Limitações: não serve para 1 TB; partida fixa do Glue pesa mais em volume pequeno
+
+### Bucket (alternativa ao aws_s3_bucket): [PENDENTE: pesquisar]
+### Organização física no Athena: [PENDENTE: testar]
