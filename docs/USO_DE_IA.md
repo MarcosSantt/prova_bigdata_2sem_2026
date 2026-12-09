@@ -11,3 +11,6 @@
 -  Observação: os arquivos alterados estavam com M na frente dele; restaurei com git checkout e conferi com git status
 
 ## Reflexão
+
+# 2. 08/12/2026
+- pedi para o claude fazer as edições e o commit, ele me deu o passo a passo e dicas, e eu fui editando e realizando as alterações,

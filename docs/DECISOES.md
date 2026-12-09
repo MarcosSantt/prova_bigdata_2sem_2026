@@ -55,7 +55,7 @@
 (mesmos campos)
 
 ## NLP
-(- Limitações: sentimento só no total, não por categoria
+- Limitações: sentimento só no total, não por categoria
 - Outro cenário: cruzar reviews ↔ produtos via product_id
 
 ## DW
