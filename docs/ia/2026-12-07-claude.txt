@@ -1,0 +1,760 @@
+ ▐▛███▛█   Claude Code v2.1.339
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/prova_bigdata_2sem_2026
+
+
+❯ Me de o passo a passo de como fazer essa prova, vamos la                      
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+● Antes do roteiro, um aviso importante.
+
+  ⚠ Antes de tudo: as orientações para IA foram apagadas
+
+  Pelo git diff, no seu working tree foram removidas a seção "Regra de uso de
+  IA" do README.md e a política de tutoria do CLAUDE.md e do AGENTS.md. Essas
+  alterações ainda não foram commitadas. O próprio enunciado diz que remover ou 
+  alterar essas orientações, mesmo temporariamente, viola a regra, e que o
+  histórico do Git do fork é conferido na correção.
+
+  Recomendo desfazer isso antes de qualquer commit:
+
+  git checkout -- README.md AGENTS.md CLAUDE.md
+
+  (Confira também entrega/README.md e requirements.txt, que aparecem como
+  modificados. Em entrega/README.md parece que você só colocou seu nome e RA no
+  modelo. Lembre que esse modelo é para copiar em entrega/<RA>.md, não para
+  editar o próprio README.)
+
+  Vou seguir a política publicada pelo professor. Posso te orientar, explicar
+  conceitos, revisar o que você escrever e dar dicas. Não vou escrever o código,
+  o Terraform nem os documentos da prova, nem calcular os resultados esperados.
+  Dentro disso, aqui vai um roteiro de como atacar a prova.
+
+  ---
+
+  Roteiro sugerido
+
+  Fase 0: preparação (dia 1)
+
+  1. Faça o fork público e clone. Commits pequenos desde o começo, porque o
+     histórico conta para a nota de planejamento.md.
+  2. Escreva o docs/planejamento.md primeiro. O enunciado exige que ele venha
+     antes da implementação. Dá para fazer um rascunho do desenho de arquitetura
+     no Excalidraw.
+  3. Crie o docs/USO_DE_IA.md e registre esta conversa: data, ferramenta, etapa,
+     pergunta e o que você aproveitou.
+  4. Explore os dados com pandas por conta própria: tamanhos, colunas, tipos,
+     nulos. Esses números vão alimentar o fundamentos.md e o DECISOES.md.
+
+  Fase 1: ambiente (antes de qualquer estágio)
+
+  5. Dockerfile: Python 3.10 + JDK 17 + requirements.txt. Se a imagem não
+     construir, nenhum estágio pontua. Pergunta para você: parte de uma imagem 
+     Python e instala o JDK, ou o contrário? O que muda no tamanho e na 
+     confiabilidade?
+  6. Esqueleto do run.sh: só o roteamento por estágio, a validação de argumentos
+     e os códigos de saída. Teste com um estágio "falso" dentro do container
+     sem rede (docker run --network none).
+
+  Fase 2: estágios simples (garantem os 30% + 50% rápido)
+
+  Faça na ordem do encadeamento, porque dw depende de sql e viz depende de dw:
+  7. wordcount: estude o paradigma map → shuffle/sort → reduce. As três fases
+  precisam estar visíveis no código.
+  8. stream: o requisito é consumir como fluxo. Pesquise as opções de streaming
+  do Spark (Structured Streaming, fontes de arquivo, trigger) e reflita sobre o
+  que significa "resultado acumulado".
+  9. nosql: escolha um modelo (documento, chave-valor...) e justifique. A parte
+  do round-trip é um ótimo lugar para um teste de propriedade.
+  10. rdd: só a API de RDD (map, filter, reduceByKey...), sem DataFrame.
+  11. sql: DataFrames + spark.sql(...) sobre views temporárias.
+  12. ml e nlp: as regras estão totalmente especificadas, então siga à risca.
+  13. dw e viz: atenção à regra de desempate e às 2 casas decimais.
+  14. pipeline: reaproveite as funções dos estágios, sem duplicar lógica.
+  15. api: escolha um framework e justifique o atendimento concorrente. Cuidado
+  com os 404/405 e com as chaves ordenadas.
+
+  Pegadinhas comuns, para pesquisar: o Spark grava diretórios part-*, e você
+  precisa entregar um único arquivo. Arredondamento de float com f"{x:.2f}".
+  Ordenação numérica vs. textual de user_id. run.sh funcionando "a partir de
+  qualquer diretório" (pesquise como um script bash descobre o próprio
+  diretório).
+
+  Fase 3: nuvem (Parte B, 35%)
+
+  16. 70% de B não depende da AWS: Terraform com fmt/validate/plan passando, job
+      com silver/quarentena/gold e execução local. Faça isso primeiro.
+  17. Para o bucket, o aws_s3_bucket está bloqueado. Pesquise outras formas de 
+      criar recursos AWS pelo Terraform (há provedores e recursos alternativos)
+      e justifique a escolha no nuvem.md.
+  18. Só depois use o Learner Lab: volume pequeno primeiro, os prints com
+      timestamp e destroy ao fim de cada sessão.
+
+  Fase 4: documentação (Parte C, 25%)
+
+  19. Escreva o DECISOES.md à medida que avança, não no final.
+  20. Por último, fundamentos.md (a conta do HDFS é aritmética de blocos ×
+      replicação), modelo-dimensional.md/.sql, visualizacao.md, analise.md e
+      api.md. Por fim, revise o desenho de arquitetura.
+
+  Fase 5: entrega
+
+  21. Rode tudo no container, faça o último commit e abra a PR só com 
+      entrega/<RA>.md, a partir da master do professor.
+
+  ---
+
+  Por onde quer começar? Sugiro o Dockerfile ou o wordcount. Para o wordcount,
+  uma pergunta para aquecer: nas fases do MapReduce, qual delas agrupa todas as 
+  ocorrências da mesma palavra, e por que ela é o passo mais caro num cluster?
+  Escreva sua primeira versão e eu reviso.
+
+✻ Cooked for 35s · done 20:58
+
+❯ Vamos la, por onde começamos ?                                                
+
+● Vamos lá! Comece pelo que destrava todo o resto e já vale nota.
+
+  Passo 1: arrumar a casa (5 minutos)
+
+  git checkout -- README.md AGENTS.md CLAUDE.md   # restaura as orientações
+  git status                                       # confira o que sobrou 
+  modificado
+
+  Depois faça o fork no GitHub (público), clone o seu fork e trabalhe nele. Seu
+  primeiro commit pode ser o docs/USO_DE_IA.md com o registro desta conversa
+  (data, ferramenta e modelo, etapa, o que perguntou, o que aproveitou).
+
+  Passo 2: docs/planejamento.md (rascunho)
+
+  O enunciado pede esse documento antes do código, e os commits precisam mostrar
+  isso. Não precisa ficar perfeito agora, porque no fim você registra o que
+  mudou. Ele tem 7 seções obrigatórias:
+
+  ┌────────────────────┬────────────────────────────────────────────────────┐
+  │       Seção        │          Pergunta que você deve responder          │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Problema de        │ Que decisões a MercadoFacil quer tomar com esses   │
+  │ negócio            │ dados?                                             │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Objetivos          │ Como você saberia que deu certo? Use números ou    │
+  │ (mensuráveis)      │ critérios verificáveis.                            │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Dados e fontes     │ Quais arquivos, formatos, volume da amostra e da   │
+  │                    │ escala?                                            │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Ferramentas        │ Para cada uma: por que essa e não outra?           │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Arquitetura        │ Camadas, fluxo da origem ao consumo, o que roda    │
+  │                    │ local e o que roda na nuvem                        │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Riscos             │ O que pode dar errado? (Pense no Learner Lab de    │
+  │                    │ 4h, no JDK, nos prazos...)                         │
+  ├────────────────────┼────────────────────────────────────────────────────┤
+  │ Cronograma         │ Quando cada fase acontece?                         │
+  └────────────────────┴────────────────────────────────────────────────────┘
+
+  Para preencher "Dados e fontes" com números reais, explore a amostra você
+  mesmo. Um exemplo genérico de como inspecionar um arquivo (dados fictícios):
+
+  import pandas as pd
+  df = pd.read_json("clientes.jsonl", lines=True)
+  print(df.shape)          # linhas x colunas
+  print(df.dtypes)         # tipos
+  print(df.isna().sum())   # nulos por coluna
+  print(df["cidade"].value_counts().head())
+
+  Esses mesmos números você vai reaproveitar no fundamentos.md (volume,
+  variedade de formatos...).
+
+  Passo 3: Dockerfile (o próximo depois do planejamento)
+
+  Pesquise antes de escrever:
+  - Imagens oficiais python:3.10-*: qual variante (slim, bookworm...) tem o
+    pacote do OpenJDK 17 disponível no apt?
+  - O que é JAVA_HOME e por que o PySpark precisa dele?
+  - Como testar sem rede: docker run --network none ...
+
+  ---
+
+  Sua tarefa agora: faça os passos 1 e 2, nem que seja um rascunho do
+  planejamento. Depois cole aqui o que escreveu (ou me diga que commitou), que
+  eu reviso e aponto lacunas. Se travar na exploração dos dados, me mande o erro
+  ou a dúvida.
+
+✻ Worked for 13s · done 21:00
+
+❯ Como eu faço isso, n entendi ?                                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Vou mais devagar, um passo de cada vez.
+
+  Passo 1: restaurar os arquivos originais
+
+  O CLAUDE.md já parece ter voltado ao texto original. O git status, porém,
+  ainda mostra estes arquivos como modificados:
+
+   M AGENTS.md
+   M CLAUDE.md
+   M README.md
+   M entrega/README.md
+   M requirements.txt
+
+  O que fazer: no terminal, dentro da pasta da prova, rode:
+
+  git checkout -- README.md AGENTS.md CLAUDE.md requirements.txt
+  entrega/README.md
+  git status
+
+  - git checkout -- arquivo descarta o que foi alterado e volta o arquivo à
+    versão do último commit, que é a do professor.
+  - Se o git status responder nothing to commit, working tree clean, deu certo.
+
+  Não perde nada importante: seu nome e RA em entrega/README.md vão para outro
+  arquivo só no fim da prova (entrega/6325127.md).
+
+  Passo 2: o fork
+
+  O seu origin aponta para github.com/MarcosSantt/prova_bigdata_2sem_2026, então
+  o fork provavelmente já existe. Para confirmar:
+  1. Abra esse link no navegador.
+  2. Embaixo do nome do repositório deve aparecer "forked from ..." (o
+     repositório do professor).
+  3. Em Settings → General → Danger Zone dá para ver se ele está Public. Precisa
+     estar.
+
+  Se estiver tudo certo, não precisa fazer mais nada aqui.
+
+  Passo 3: criar o docs/USO_DE_IA.md
+
+  É um arquivo de texto comum, que você escreve com suas palavras. Crie no seu
+  editor (VS Code, por exemplo) e registre cada uso de IA. Um formato possível:
+
+  ## 07/12/2026 - Claude Code (Opus 5.5)
+  - Etapa: planejamento inicial
+  - Pergunta: pedi um passo a passo de como começar a prova
+  - O que aproveitei: ordem das fases, comandos git para restaurar arquivos
+
+  Depois salve no Git:
+
+  git add docs/USO_DE_IA.md
+  git commit -m "Adiciona relatório de uso de IA"
+  git push
+
+  Passo 4: explorar os dados (para o planejamento)
+
+  Abra um terminal Python (python ou um Jupyter) e, por exemplo:
+
+  import pandas as pd
+  df = pd.read_json("data/amostra/reviews.jsonl", lines=True)
+  print(df.shape)
+  print(df.head())
+
+  shape mostra (linhas, colunas) e head() mostra as primeiras linhas. Repita com
+  os outros arquivos e anote o que perceber. Para ler .parquet existe o
+  pd.read_parquet. Para o products.json, que é um array e não uma linha por
+  objeto, pense no que muda nos parâmetros do read_json.
+
+  Essas anotações viram a seção "Dados e fontes" do docs/planejamento.md.
+
+  ---
+
+  Faça agora só os passos 1 e 2 e me diga o que o git status mostrou e se o fork
+  está público. Aí seguimos para o próximo. Se algum comando der erro, cole a
+  mensagem aqui que eu explico.
+
+✻ Baked for 18s · done 21:02
+
+❯ rodei o git status, deu working tree clean                                    
+
+● Ótimo, agora o repositório está igual à versão do professor. ✅
+
+  Próximo: passos 2, 3 e 4
+
+  Passo 2: conferir o fork. Abra
+  https://github.com/MarcosSantt/prova_bigdata_2sem_2026 no navegador e confira
+  duas coisas:
+  - se aparece "forked from ..." embaixo do nome;
+  - se ao lado do nome está escrito Public.
+
+  Passo 3: criar o docs/USO_DE_IA.md. No seu editor, crie o arquivo e registre
+  esta conversa com suas palavras: data, ferramenta, etapa, o que perguntou e o
+  que aproveitou. Depois:
+
+  git add docs/USO_DE_IA.md
+  git commit -m "Adiciona relatório de uso de IA"
+  git push
+
+  Passo 4: explorar os dados. Abra o Python na pasta da prova e comece por um
+  arquivo:
+
+  import pandas as pd
+  df = pd.read_json("data/amostra/reviews.jsonl", lines=True)
+  print(df.shape)
+  print(df.head())
+
+  Depois faça o mesmo com os outros arquivos e anote, para cada um:
+  - quantas linhas e colunas tem;
+  - os tipos das colunas (df.dtypes);
+  - se há valores nulos (df.isna().sum());
+  - qualquer coisa estranha que notar, como preços negativos, valores repetidos
+    ou categorias inesperadas.
+
+  Duas dicas:
+  - Arquivos .parquet são lidos com pd.read_parquet(...).
+  - O products.json não tem um objeto por linha: é um array. Compare como ele é
+    lido com o reviews.jsonl.
+
+  Me conte se o fork está público e cole aqui as anotações do passo 4. A partir
+  delas te ajudo a montar o rascunho do planejamento.md, e você mesmo escreve as
+  seções.
+
+✻ Cooked for 8s · done 21:05
+
+❯ como eu faço o passo 3 ?                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● O passo 3 é criar um arquivo de texto e salvar no Git. Vou dividir em três
+  partes.
+
+  3.1 Criar o arquivo
+
+  Opção A: pelo VS Code (mais fácil)
+  1. Abra a pasta da prova: code . no terminal, dentro da pasta.
+  2. Na barra lateral, clique com o botão direito na pasta docs → New File.
+  3. Dê o nome USO_DE_IA.md e aperte Enter.
+
+  Opção B: pelo terminal
+  nano docs/USO_DE_IA.md
+  Escreva o texto, salve com Ctrl+O e Enter, e saia com Ctrl+X.
+
+  Crie também a pasta para os registros das conversas:
+  mkdir -p docs/ia
+
+  3.2 O que escrever
+
+  O enunciado, na seção "Regra de uso de IA" do README.md, pede, para cada uso 
+  relevante:
+
+  ┌───────────────────────────────────┬─────────────────────────────────────┐
+  │               Campo               │       Exemplo de como pensar        │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Data                              │ quando você conversou               │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Ferramenta e modelo               │ Claude Code, Opus 5.5               │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Etapa da prova                    │ ex.: início, organização            │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Pergunta feita (literal)          │ copie exatamente o que você digitou │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Resumo da resposta                │ em 1 ou 2 frases suas               │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ O que aproveitou, o que descartou │ sua avaliação                       │
+  │  e por quê                        │                                     │
+  ├───────────────────────────────────┼─────────────────────────────────────┤
+  │ Como validou                      │ ex.: "rodei git status e vi working │
+  │                                   │  tree clean"                        │
+  └───────────────────────────────────┴─────────────────────────────────────┘
+
+  E no fim do documento, uma reflexão curta: onde a IA ajudou, onde errou e o
+  que você aprendeu. Essa parte você completa ao final da prova.
+
+  Guarde a conversa em docs/ia/, como prints ou texto exportado, e cite o
+  arquivo no relatório. Exemplo: "registro em docs/ia/2026-12-07-claude.md".
+
+  Uma dica: o relatório precisa ser fiel. Registre também a primeira pergunta e
+  o episódio dos arquivos de orientação, que foram alterados e depois
+  restaurados. A transparência conta a seu favor.
+
+  3.3 Salvar no Git
+
+  git add docs/USO_DE_IA.md docs/ia
+  git commit -m "Adiciona relatório de uso de IA"
+  git push
+
+  Se o git push pedir usuário e senha, o GitHub não aceita mais a senha normal.
+  Nesse caso me avise que eu explico como usar um token ou o gh auth login.
+
+  ---
+
+  Escreva a primeira entrada com suas palavras e cole aqui, se quiser. Eu reviso
+  se todos os campos pedidos estão presentes.
+
+✻ Cogitated for 16s · done 21:07
+
+※ recap: Você está começando a prova de Big Data, e o repositório já voltou à versão do professor. O próximo passo é criar o docs/USO_DE_IA.md, escrever a primeira entrada com suas palavras e fazer commit e push. (turn off recaps in /config)
+
+❯ N entendi como faz essa pasta da prova, cria pra mim por favor                
+
+● A "pasta da prova" já existe, não precisa criar. É a pasta onde você rodou o
+  git status:
+
+  /home/marcos/prova_bigdata_2sem_2026
+
+  Quando escrevi "abra a pasta da prova", quis dizer: entre nela. Você já está
+  nela.
+
+  Já o docs/USO_DE_IA.md é um dos entregáveis avaliados, que vale parte da nota
+  C. Pela regra da disciplina, eu não posso criá-lo por você. Mas os comandos
+  são só copiar e colar. Aqui mesmo no Claude Code, digite cada linha com ! na
+  frente, que ela roda no seu terminal:
+
+  ! mkdir -p docs/ia
+  ! touch docs/USO_DE_IA.md
+  ! ls docs
+
+  - mkdir -p docs/ia cria a pasta ia dentro de docs.
+  - touch docs/USO_DE_IA.md cria o arquivo vazio.
+  - ls docs lista o que tem em docs, para você conferir. Deve aparecer
+    DECISOES.md, ia e USO_DE_IA.md.
+
+  Depois, para escrever no arquivo, abra no editor:
+
+  ! code docs/USO_DE_IA.md
+
+  Se o VS Code não abrir, use nano docs/USO_DE_IA.md no seu terminal normal.
+  Escreva o texto, salve com Ctrl+O e Enter, e saia com Ctrl+X.
+
+  Rode os três primeiros comandos e me diga o que o ls docs mostrou. Aí seguimos
+  para escrever a primeira entrada, com a tabela de campos que mandei antes.
+
+✻ Crunched for 10s · done 21:12
+
+!  mkdir -p docs/ia                                                             
+  ⎿  (Bash completed with no output)
+
+● A pasta foi criada. Quando o mkdir não mostra nenhuma saída, é sinal de que
+  deu tudo certo.
+
+  Agora os próximos dois:
+
+  ! touch docs/USO_DE_IA.md
+  ! ls docs
+
+  O ls docs deve mostrar DECISOES.md, ia e USO_DE_IA.md. Me diga o que apareceu.
+
+✻ Crunched for 3s · done 21:14
+
+!  touch docs/USO_DE_IA.md                                                      
+  ⎿  (Bash completed with no output)
+
+● O arquivo foi criado (ainda está vazio). Agora confira:
+
+  ! ls docs
+
+  Se aparecerem DECISOES.md, ia e USO_DE_IA.md, abra o arquivo para escrever:
+
+  ! code docs/USO_DE_IA.md
+
+  No arquivo, escreva a primeira entrada com os campos do enunciado: data,
+  ferramenta e modelo, etapa, a pergunta literal, um resumo da resposta, o que
+  você aproveitou ou descartou e por quê, e como validou. Use suas próprias
+  palavras. Depois cole aqui o que escreveu, que eu confiro se não faltou nenhum
+  campo.
+
+✻ Brewed for 3s · done 21:15
+
+!  ls docs                                                                      
+  ⎿  DECISOES.md
+     USO_DE_IA.md
+     ia
+
+● Os três estão lá: DECISOES.md, USO_DE_IA.md e a pasta ia. ✅
+
+  Agora abra o arquivo para escrever:
+
+  ! code docs/USO_DE_IA.md
+
+  Se o VS Code não abrir, rode nano docs/USO_DE_IA.md no seu terminal normal.
+
+  Para a primeira entrada, a desta conversa, responda com suas palavras a cada
+  item:
+
+  - Data:
+  - Ferramenta e modelo:
+  - Etapa da prova:
+  - Pergunta feita (literal): copie exatamente o que você digitou, por exemplo a
+    sua primeira mensagem.
+  - Resumo da resposta:
+  - O que aproveitei / descartei e por quê:
+  - Como validei: por exemplo, os comandos que você rodou e o que eles
+    mostraram.
+  - Registro da conversa: o nome do arquivo que você vai salvar em docs/ia/.
+
+  No fim do documento, deixe um título "Reflexão" para preencher quando terminar
+  a prova.
+
+  Salve o arquivo (Ctrl+S no VS Code) e cole aqui o que escreveu, que eu reviso.
+  Depois disso fazemos o commit.
+
+✻ Brewed for 7s · done 21:16
+
+!  code docs/USO_DE_IA.md                                                       
+  ⎿  (Bash completed with no output)
+
+● O comando rodou. O arquivo deve ter aberto numa janela do VS Code. Se nenhuma
+  janela abriu, me avise que usamos o nano.
+
+  Com o arquivo aberto:
+  1. Escreva a primeira entrada, respondendo aos itens da lista que mandei
+     (data, ferramenta e modelo, etapa, pergunta literal, resumo, o que
+     aproveitou ou descartou, como validou e o registro da conversa).
+  2. Salve com Ctrl+S.
+  3. Cole o texto aqui.
+
+  Eu confiro se está completo e aí fazemos o commit.
+
+✻ Baked for 7s · done 21:17
+❯ Depois de mnadar o cód !  code docs/USO_DE_IA.md eu faço oq ? me de o passo a 
+  passo bem detalhado de tudo oq fazer                                          
+
+● Aqui vai o passo a passo, do momento em que você rodou o comando até o commit.
+
+  Etapa 1: achar a janela do VS Code
+
+  1. Olhe a barra de tarefas ou use Alt+Tab. Deve haver uma janela do VS Code
+     aberta.
+  2. Na aba de cima deve aparecer USO_DE_IA.md, com a área de texto em branco.
+  3. Se nenhuma janela abriu: no seu terminal normal (fora do Claude), entre na
+     pasta e use o nano:
+  cd ~/prova_bigdata_2sem_2026
+  nano docs/USO_DE_IA.md
+
+  Etapa 2: escrever o texto
+
+  Clique dentro da área branca e digite. Para ver o formato, aqui vai um exemplo
+  fictício de outra disciplina e outra ferramenta. Não copie: escreva o seu,
+  com os dados desta conversa.
+
+  # Relatório de uso de IA
+
+  ## 1. 03/05/2026 - ChatGPT (GPT-4o)
+  - Etapa: trabalho de Cálculo, exercício 2
+  - Pergunta (literal): "o que é derivada parcial?"
+  - Resumo da resposta: explicou que é derivar em relação a uma variável fixando
+  as outras
+  - Aproveitei: a explicação; descartei o exemplo, porque usava outra notação
+  - Validação: conferi no livro do Stewart, cap. 14
+  - Registro: docs/ia/2026-05-03-chatgpt.png
+
+  ## Reflexão
+  (preencher no final)
+
+  O # vira título e o - vira item de lista. É a sintaxe Markdown.
+
+  Para a sua entrada, cada item fica assim:
+  - Data: a de hoje.
+  - Ferramenta e modelo: a que você está usando agora (aparece no topo do Claude
+    Code).
+  - Etapa: o início da prova.
+  - Pergunta literal: role esta conversa para cima e copie sua primeira
+    mensagem, do jeito que você escreveu.
+  - Resumo da resposta: o que eu te disse, em 1 ou 2 frases suas.
+  - Aproveitei / descartei: o que foi útil e o que não foi, e por quê.
+  - Validação: os comandos que você rodou e o que apareceu (git status, ls 
+    docs...).
+  - Registro: o nome do arquivo com o print ou a cópia da conversa (Etapa 4).
+
+  Etapa 3: salvar
+
+  - VS Code: aperte Ctrl+S. A bolinha branca na aba some quando o arquivo está
+    salvo.
+  - nano: Ctrl+O, depois Enter, depois Ctrl+X para sair.
+
+  Etapa 4: guardar o registro da conversa
+
+  1. Tire prints desta conversa (no Ubuntu: tecla Print Screen, que salva em
+     ~/Imagens ou ~/Pictures).
+  2. Mova para a pasta docs/ia. Troque NOME_DO_PRINT.png pelo nome real do
+     arquivo:
+  ! mv ~/Imagens/NOME_DO_PRINT.png docs/ia/2026-12-07-claude.png
+  3. Confira que o nome no campo Registro do relatório é o mesmo do arquivo.
+
+  Etapa 5: commit e push
+
+  Rode um de cada vez:
+
+  ! git add docs/USO_DE_IA.md docs/ia
+  ! git status
+  ! git commit -m "Adiciona relatório de uso de IA"
+  ! git push
+
+  - Depois do git add, o git status deve listar os arquivos em verde ("Changes
+    to be committed").
+  - Se o git push pedir senha, ou se o commit reclamar de user.email, pare e 
+    cole o erro aqui.
+
+  ---
+
+  Faça agora as etapas 1 a 3 e cole aqui o texto que escreveu. Eu reviso antes
+  do commit.
+
+✻ Sautéed for 15s · done 21:19
+
+❯ escreve o texto pra mim por favor                                             
+
+● Esse texto eu não posso escrever por você. O USO_DE_IA.md é um entregável
+  avaliado (faz parte dos 10% da nota C), e a regra da disciplina pede que ele
+  seja escrito por você. Além disso, o professor pode pedir que você explique
+  qualquer parte da entrega.
+
+  Mas dá para facilitar bastante: eu faço as perguntas, você responde aqui em
+  uma frase cada, e as suas respostas já são o texto. Depois é só colar no
+  arquivo.
+
+  Responda aqui:
+
+  1. Data: que dia é hoje?
+  2. Ferramenta: que ferramenta você está usando? (O modelo aparece no topo do
+     Claude Code; nesta sessão é o Opus 5.5.)
+  3. Etapa: em que parte da prova você está?
+  4. Pergunta literal: sua primeira mensagem foi "Me de o passo a passo de como 
+     fazer essa prova, vamos la". Ela vai exatamente assim.
+  5. Resumo: em uma frase, o que eu te respondi?
+  6. Aproveitei: o que foi útil para você até agora?
+  7. Descartei: teve algo que você não usou ou não entendeu? Tudo bem se a
+     resposta for "nada ainda".
+  8. Validação: como você conferiu que deu certo? Pense nos comandos que rodou e
+     no que apareceu.
+
+  Pode responder do seu jeito, com erros de digitação mesmo. Eu só aponto se
+  faltou algum campo, e aí você cola no arquivo.
+
+✻ Brewed for 8s · done 21:21
+
+❯ 07/12/2026, Claude Code Opus 5.5, começo da prova                             
+
+● Os três primeiros itens estão certos:
+
+  - ✅ Data: 07/12/2026
+  - ✅ Ferramenta: Claude Code, Opus 5.5
+  - ✅ Etapa: começo da prova
+  - ✅ Pergunta literal: "Me de o passo a passo de como fazer essa prova, vamos 
+    la"
+
+  Faltam os itens 5 a 8. Responda em uma frase cada:
+
+  5. Resumo: o que eu te respondi? Pense no que eu te dei e no que eu disse que
+     não podia fazer.
+  6. Aproveitei: o que foi útil? Por exemplo, a ordem das fases, os comandos que
+     você rodou…
+  7. Descartei: algo que não usou ou não entendeu? Pode ser "nada ainda".
+  8. Validação: como conferiu que funcionou? Lembre do git status e do ls docs.
+
+✻ Sautéed for 5s · done 21:21
+
+❯ me deu o roteiro da prova, usei os comandos git                               
+
+● Agora você tem os itens 5 e 6:
+
+  - ✅ Resumo: me deu o roteiro da prova
+  - ✅ Aproveitei: usei os comandos git
+
+  Para ficar completo, falta pouco:
+
+  No item 5, o enunciado pede um resumo da resposta. Vale acrescentar que eu não
+  escrevi o código nem os documentos e atuei como tutor. Isso mostra que você
+  seguiu a regra.
+
+  No item 6, o enunciado pede o porquê. Por que os comandos git foram úteis? O
+  que eles fizeram por você?
+
+  Item 7, descartei: algo que você não usou? Pode ser "nada ainda".
+
+  Item 8, validação: quando você rodou o git status, o que apareceu que te
+  mostrou que deu certo? E o ls docs?
+
+  Responda esses três pontos e o texto estará pronto para colar no arquivo.
+
+✻ Brewed for 5s · done 21:22
+
+❯ nada ainda, o git status mostrou working tree clean                           
+
+● Agora você tem todos os itens:
+
+  ┌───────────────────┬─────────────────────────────────────────────────────┐
+  │       Campo       │                    Sua resposta                     │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Data              │ 07/12/2026                                          │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Ferramenta e      │ Claude Code, Opus 5.5                               │
+  │ modelo            │                                                     │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Etapa             │ começo da prova                                     │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Pergunta literal  │ "Me de o passo a passo de como fazer essa prova,    │
+  │                   │ vamos la"                                           │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Resumo da         │ me deu o roteiro da prova                           │
+  │ resposta          │                                                     │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Aproveitei        │ usei os comandos git                                │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Descartei         │ nada ainda                                          │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Validação         │ o git status mostrou working tree clean             │
+  └───────────────────┴─────────────────────────────────────────────────────┘
+
+  Antes de colar, duas sugestões para não perder pontos:
+  1. Aproveitei: acrescente por quê, por exemplo para que serviram os comandos
+     git. O enunciado pede esse motivo.
+  2. Transparência: acrescente uma linha dizendo que os arquivos de orientação
+     para IA estavam alterados e que você os restaurou com git checkout. O
+     relatório precisa ser coerente com o que aconteceu.
+
+  Agora:
+  1. Vá à janela do VS Code com o USO_DE_IA.md aberto.
+  2. Escreva um título no topo, # Relatório de uso de IA, e depois um item -
+     para cada linha da tabela acima, com as suas respostas. Siga o formato do
+     exemplo fictício que mandei antes.
+  3. No final, coloque ## Reflexão e deixe para preencher depois.
+  4. Salve com Ctrl+S.
+  5. Rode ! cat docs/USO_DE_IA.md para eu ver o que ficou. Aí revisamos e
+     fazemos o commit.
+
+✻ Crunched for 9s · done 21:22
+
+❯ eu copio essa cinversinha q tivemos ? e colo no muso de ia ?                  
+
+● Quase. São duas coisas diferentes, em lugares diferentes:
+
+  ┌────────────────┬──────────────────────┬────────────────────────────────┐
+  │     O quê      │       Onde vai       │            Conteúdo            │
+  ├────────────────┼──────────────────────┼────────────────────────────────┤
+  │ Relatório      │ docs/USO_DE_IA.md    │ Só o resumo: as suas respostas │
+  │                │                      │  da tabela, em itens           │
+  ├────────────────┼──────────────────────┼────────────────────────────────┤
+  │ Registro da    │ dentro da pasta      │ A conversa inteira, copiada ou │
+  │ conversa       │ docs/ia/             │  exportada                     │
+  └────────────────┴──────────────────────┴────────────────────────────────┘
+
+  Então no USO_DE_IA.md você não cola a conversa toda, só as respostas da
+  tabela. A conversa completa vai num arquivo separado dentro de docs/ia/.
+
+  Como salvar a conversa inteira (o jeito mais fácil)
+
+  O Claude Code tem um comando para exportar a conversa. Aqui no prompt, digite:
+
+  /export docs/ia/2026-12-07-claude.txt
+
+  Isso grava toda a conversa num arquivo de texto dentro de docs/ia/. Para
+  conferir:
+
+  ! ls docs/ia
+
+  Se o /export não funcionar, use o plano B: tire prints da tela e mova para
+  docs/ia/, como na Etapa 4 que mandei antes.
+
+  Depois disso
+
+  No USO_DE_IA.md, no item Registro, escreva o nome do arquivo:
+  docs/ia/2026-12-07-claude.txt. É assim que o relatório "cita" a conversa, como
+  o enunciado pede.
+
+  Ordem: rode o /export, confira com ls docs/ia, escreva o resumo no
+  USO_DE_IA.md e me mostre com ! cat docs/USO_DE_IA.md.
+
+✻ Cooked for 10s · done 21:23
