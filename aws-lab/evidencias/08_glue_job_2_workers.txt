@@ -1,0 +1,17 @@
+# data/hora (local): 2026-12-09 22:20:31 -03  |  UTC: 2026-12-10 01:20:31
+# região AWS: us-east-1
+$ aws glue get-job-run --job-name mercadofacil-etl --run-id jr_4e41a7084aba2d1c084d58591a082b04edc896a1051c141e078748425b3ceacd --output table --query JobRun.{Id:Id,Estado:JobRunState,Inicio:StartedOn,Fim:CompletedOn,SegundosExecucao:ExecutionTime,Workers:NumberOfWorkers,Tipo:WorkerType,DPUSegundos:DPUSeconds}
+---------------------------------------------------------------------------------------------
+|                                         GetJobRun                                         |
++------------------+------------------------------------------------------------------------+
+|  DPUSegundos     |  1004.0                                                                |
+|  Estado          |  SUCCEEDED                                                             |
+|  Fim             |  2026-12-09T22:17:02.406000-03:00                                      |
+|  Id              |  jr_4e41a7084aba2d1c084d58591a082b04edc896a1051c141e078748425b3ceacd   |
+|  Inicio          |  2026-12-09T22:08:32.633000-03:00                                      |
+|  SegundosExecucao|  502                                                                   |
+|  Tipo            |  G.1X                                                                  |
+|  Workers         |  2                                                                     |
++------------------+------------------------------------------------------------------------+
+# código de saída: 0
+# fim: 2026-12-09 22:20:32 -03

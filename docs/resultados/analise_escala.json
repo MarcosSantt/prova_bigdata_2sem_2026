@@ -1,0 +1,116 @@
+{
+  "ml": {
+    "acuracia_arvore": 0.8112,
+    "acuracia_com_event_type_idx": 1.0,
+    "acuracia_linha_de_base_majoritaria": 0.9,
+    "acuracia_treino": 0.9995,
+    "correlacao_event_type_idx_converteu": 0.7457,
+    "f1_converteu": 0.104,
+    "folhas_arvore": 644969,
+    "linhas": 5000000,
+    "linhas_teste": 1500000,
+    "matriz_confusao_[[vn,fp],[fn,vp]]": [
+      [
+        1200281,
+        149792
+      ],
+      [
+        133479,
+        16448
+      ]
+    ],
+    "precisao_converteu": 0.0989,
+    "profundidade_arvore": 143,
+    "proporcao_converteu": 0.1001,
+    "recall_converteu": 0.1097
+  },
+  "nlp": {
+    "concordancia_sentimento_rating": 1.0,
+    "tabela_sentimento_x_rating": {
+      "neg": {
+        "1": 207701,
+        "2": 208883,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "neu": {
+        "1": 0,
+        "2": 0,
+        "3": 416760,
+        "4": 0,
+        "5": 0
+      },
+      "pos": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 208363,
+        "5": 208293
+      }
+    },
+    "textos_distintos": {
+      "decepcionado produto fraco perda de dinheiro": {
+        "ratings": [
+          1,
+          2
+        ],
+        "sentimento": "neg"
+      },
+      "mediano poderia ser melhor mas serve": {
+        "ratings": [
+          3
+        ],
+        "sentimento": "neu"
+      },
+      "otima qualidade entrega rapida satisfeito": {
+        "ratings": [
+          4,
+          5
+        ],
+        "sentimento": "pos"
+      },
+      "perfeito funcionou super bem gostei bastante": {
+        "ratings": [
+          4,
+          5
+        ],
+        "sentimento": "pos"
+      },
+      "pessimo quebrou rapido nao recomendo": {
+        "ratings": [
+          1,
+          2
+        ],
+        "sentimento": "neg"
+      },
+      "produto excelente adorei recomendo muito": {
+        "ratings": [
+          4,
+          5
+        ],
+        "sentimento": "pos"
+      },
+      "produto ok dentro do esperado nada demais": {
+        "ratings": [
+          3
+        ],
+        "sentimento": "neu"
+      },
+      "razoavel cumpre o basico sem surpresas": {
+        "ratings": [
+          3
+        ],
+        "sentimento": "neu"
+      },
+      "ruim veio defeito atendimento horrivel": {
+        "ratings": [
+          1,
+          2
+        ],
+        "sentimento": "neg"
+      }
+    },
+    "total_reviews": 1250000
+  }
+}

@@ -1,0 +1,6 @@
+.git
+aws-lab/data
+aws-lab/infra/.terraform
+**/__pycache__
+.pytest_cache
+saida

@@ -1,0 +1,32 @@
+# data/hora (local): 2026-12-09 21:56:22 -03  |  UTC: 2026-12-10 00:56:22
+# região AWS: us-east-1
+$ terraform apply -input=false -no-color -auto-approve plano.tfplan
+aws_cloudformation_stack.bucket: Creating...
+aws_glue_catalog_database.lake: Creating...
+aws_glue_catalog_database.lake: Creation complete after 1s [id=5689****1925:mercadofacil_lake]
+aws_cloudformation_stack.bucket: Still creating... [00m10s elapsed]
+aws_cloudformation_stack.bucket: Still creating... [00m20s elapsed]
+aws_cloudformation_stack.bucket: Creation complete after 28s [id=arn:aws:cloudformation:us-east-1:5689****1925:stack/mercadofacil-bucket/871dcd30-f434-11f1-8a78-0ec6625581b5]
+terraform_data.esvaziar_bucket: Creating...
+terraform_data.esvaziar_bucket: Creation complete after 0s [id=a39a1b9a-6b66-06bd-552b-324898f46aec]
+aws_athena_workgroup.analise: Creating...
+aws_s3_object.script_job: Creating...
+aws_glue_crawler.gold: Creating...
+aws_glue_crawler.gold: Creation complete after 1s [id=mercadofacil-gold-crawler]
+aws_athena_workgroup.analise: Creation complete after 2s [id=mercadofacil-analise]
+aws_s3_object.script_job: Creation complete after 6s [id=scripts/etl_mercadofacil.py]
+aws_glue_job.etl: Creating...
+aws_glue_job.etl: Creation complete after 1s [id=mercadofacil-etl]
+
+Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+athena_workgroup = "mercadofacil-analise"
+caminho_raw = "s3://mercadofacil-lake-32c1c951/raw/"
+glue_crawler = "mercadofacil-gold-crawler"
+glue_database = "mercadofacil_lake"
+glue_job = "mercadofacil-etl"
+nome_bucket = "mercadofacil-lake-32c1c951"
+# código de saída: 0
+# fim: 2026-12-09 21:57:01 -03

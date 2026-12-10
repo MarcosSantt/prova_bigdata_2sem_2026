@@ -1,0 +1,14 @@
+# data/hora (local): 2026-12-09 22:00:37 -03  |  UTC: 2026-12-10 01:00:37
+# região AWS: us-east-1
+$ aws s3 ls s3://mercadofacil-lake-32c1c951/raw/ --recursive --human-readable --summarize
+2026-12-09 21:57:11  623.7 MiB raw/events.jsonl
+2026-12-09 21:57:11   84.8 MiB raw/events.parquet
+2026-12-09 21:57:11   33.6 MiB raw/products.json
+2026-12-09 21:57:11    2.3 MiB raw/products.parquet
+2026-12-09 21:57:11  143.5 MiB raw/reviews.jsonl
+2026-12-09 21:57:11    5.0 MiB raw/titles.txt
+
+Total Objects: 6
+   Total Size: 892.8 MiB
+# código de saída: 0
+# fim: 2026-12-09 22:00:39 -03

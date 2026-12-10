@@ -1,0 +1,14 @@
+[etl] 2026-12-10 01:01:44 products: {"motivos": {}, "rejeitados": 0, "validos": 250000}
+
+[etl] 2026-12-10 01:03:40 events: {"motivos": {}, "rejeitados": 0, "validos": 5000000}
+
+[etl] 2026-12-10 01:04:14 reviews: {"motivos": {}, "rejeitados": 0, "validos": 1250000}
+
+[etl] 2026-12-10 01:04:20 gold receita_por_categoria: casa = 25766547.13
+[etl] 2026-12-10 01:04:20 gold receita_por_categoria: eletronicos = 25745953.17
+[etl] 2026-12-10 01:04:20 gold receita_por_categoria: esporte = 25076682.32
+[etl] 2026-12-10 01:04:20 gold receita_por_categoria: livros = 25315759.77
+[etl] 2026-12-10 01:04:20 gold receita_por_categoria: moda = 25674345.26
+
+[etl] 2026-12-10 01:04:22 métricas: {"events": {"motivos": {}, "rejeitados": 0, "validos": 5000000}, "gold": {"funil_mensal": 115, "receita_por_categoria": 5}, "products": {"motivos": {}, "rejeitados": 0, "validos": 250000}, "reviews": {"motivos": {}, "rejeitados": 0, "validos": 1250000}}
+

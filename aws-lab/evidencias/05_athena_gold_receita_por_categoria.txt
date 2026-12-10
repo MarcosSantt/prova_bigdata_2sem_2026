@@ -1,0 +1,15 @@
+# data/hora (local): 2026-12-09 22:06:31 -03  |  UTC: 2026-12-10 01:06:31
+# região AWS: us-east-1
+$ scripts/athena.sh SELECT category, revenue, compras, ticket_medio, RANK() OVER (ORDER BY revenue DESC) AS rank FROM receita_por_categoria ORDER BY revenue DESC
+consulta: SELECT category, revenue, compras, ticket_medio, RANK() OVER (ORDER BY revenue DESC) AS rank FROM receita_por_categoria ORDER BY revenue DESC
+id: 6468e5d6-433d-4cbf-8151-aef1b1943a2c | estado: SUCCEEDED
+dados escaneados: 268 bytes (0,00 MB) | tempo do motor: 536 ms | tempo total: 745 ms
+category    | revenue     | compras | ticket_medio | rank
+------------+-------------+---------+--------------+-----
+casa        | 25766547.13 | 100951  | 255.24       | 1   
+eletronicos | 25745953.17 | 100496  | 256.19       | 2   
+moda        | 25674345.26 | 100446  | 255.60       | 3   
+livros      | 25315759.77 | 99347   | 254.82       | 4   
+esporte     | 25076682.32 | 99098   | 253.05       | 5   
+# código de saída: 0
+# fim: 2026-12-09 22:06:42 -03

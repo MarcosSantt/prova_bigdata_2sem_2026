@@ -1,0 +1,25 @@
+{
+  "categorias_ranqueadas": [
+    "livros",
+    "eletronicos",
+    "moda"
+  ],
+  "event_counts": {
+    "add_to_cart": 14,
+    "purchase": 6,
+    "view": 40
+  },
+  "ml_accuracy": 0.9444,
+  "products_por_categoria": {
+    "eletronicos": 4,
+    "livros": 3,
+    "moda": 3
+  },
+  "sentiment_counts": {
+    "neg": 10,
+    "neu": 3,
+    "pos": 2
+  },
+  "top_category": "livros",
+  "usuarios_com_receita": 6
+}

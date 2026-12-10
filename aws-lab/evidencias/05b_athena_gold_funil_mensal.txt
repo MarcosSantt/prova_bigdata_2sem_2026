@@ -1,0 +1,20 @@
+# data/hora (local): 2026-12-09 22:06:42 -03  |  UTC: 2026-12-10 01:06:42
+# região AWS: us-east-1
+$ scripts/athena.sh SELECT ano, SUM(views) AS views, SUM(carrinhos) AS carrinhos, SUM(compras) AS compras, ROUND(100.0 * SUM(compras) / SUM(views), 2) AS pct_conversao, SUM(receita) AS receita FROM funil_mensal GROUP BY ano ORDER BY ano
+consulta: SELECT ano, SUM(views) AS views, SUM(carrinhos) AS carrinhos, SUM(compras) AS compras, ROUND(100.0 * SUM(compras) / SUM(views), 2) AS pct_conversao, SUM(receita) AS receita FROM funil_mensal GROUP BY ano ORDER BY ano
+id: d9dc7e2b-71bc-42de-acda-f19eb275d6b7 | estado: SUCCEEDED
+dados escaneados: 2457 bytes (0,00 MB) | tempo do motor: 542 ms | tempo total: 711 ms
+ano  | views  | carrinhos | compras | pct_conversao | receita    
+-----+--------+-----------+---------+---------------+------------
+2024 | 316600 | 157684    | 52756   | 16.66         | 13433631.77
+2025 | 315178 | 157667    | 52755   | 16.74         | 13466268.59
+2026 | 316160 | 156907    | 52533   | 16.62         | 13346455.33
+2027 | 316028 | 156937    | 52635   | 16.66         | 13378269.11
+2028 | 316284 | 158019    | 52737   | 16.67         | 13456804.17
+2029 | 315573 | 157752    | 52275   | 16.57         | 13306196.49
+2030 | 315317 | 157874    | 52409   | 16.62         | 13375266.11
+2031 | 315993 | 157394    | 52213   | 16.52         | 13309448.55
+2032 | 315538 | 158142    | 53360   | 16.91         | 13682548.49
+2033 | 159340 | 79275     | 26665   | 16.73         | 6824399.04 
+# código de saída: 0
+# fim: 2026-12-09 22:06:48 -03

@@ -1,0 +1,10 @@
+# data/hora (local): 2026-12-09 21:55:51 -03  |  UTC: 2026-12-10 00:55:51
+# região AWS: us-east-1
+$ aws sts get-caller-identity
+{
+    "UserId": "AROAYI6TZS327MYATE56E:user5367791=Marcos_Eduardo_dos_Santos_Sousa",
+    "Account": "5689****1925",
+    "Arn": "arn:aws:sts::5689****1925:assumed-role/voclabs/user5367791=Marcos_Eduardo_dos_Santos_Sousa"
+}
+# código de saída: 0
+# fim: 2026-12-09 21:55:59 -03

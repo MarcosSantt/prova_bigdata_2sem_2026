@@ -1,0 +1,100 @@
+{
+  "ml": {
+    "acuracia_arvore": 0.9444,
+    "acuracia_com_event_type_idx": 1.0,
+    "acuracia_linha_de_base_majoritaria": 0.8889,
+    "acuracia_treino": 1.0,
+    "correlacao_event_type_idx_converteu": 0.7824,
+    "f1_converteu": 0.6667,
+    "folhas_arvore": 7,
+    "linhas": 60,
+    "linhas_teste": 18,
+    "matriz_confusao_[[vn,fp],[fn,vp]]": [
+      [
+        16,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "precisao_converteu": 1.0,
+    "profundidade_arvore": 4,
+    "proporcao_converteu": 0.1,
+    "recall_converteu": 0.5
+  },
+  "nlp": {
+    "concordancia_sentimento_rating": 1.0,
+    "tabela_sentimento_x_rating": {
+      "neg": {
+        "1": 5,
+        "2": 5,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "neu": {
+        "1": 0,
+        "2": 0,
+        "3": 3,
+        "4": 0,
+        "5": 0
+      },
+      "pos": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 2,
+        "5": 0
+      }
+    },
+    "textos_distintos": {
+      "decepcionado produto fraco perda de dinheiro": {
+        "ratings": [
+          1,
+          2
+        ],
+        "sentimento": "neg"
+      },
+      "mediano poderia ser melhor mas serve": {
+        "ratings": [
+          3
+        ],
+        "sentimento": "neu"
+      },
+      "otima qualidade entrega rapida satisfeito": {
+        "ratings": [
+          4
+        ],
+        "sentimento": "pos"
+      },
+      "pessimo quebrou rapido nao recomendo": {
+        "ratings": [
+          2
+        ],
+        "sentimento": "neg"
+      },
+      "produto excelente adorei recomendo muito": {
+        "ratings": [
+          4
+        ],
+        "sentimento": "pos"
+      },
+      "razoavel cumpre o basico sem surpresas": {
+        "ratings": [
+          3
+        ],
+        "sentimento": "neu"
+      },
+      "ruim veio defeito atendimento horrivel": {
+        "ratings": [
+          1,
+          2
+        ],
+        "sentimento": "neg"
+      }
+    },
+    "total_reviews": 15
+  }
+}
